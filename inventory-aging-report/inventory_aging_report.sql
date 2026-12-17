@@ -171,7 +171,7 @@ LEFT JOIN expense_items ei
 LEFT JOIN item_cost cost
   ON cost.organization_id = ip.organization_id
  AND cost.inventory_item_id = ip.inventory_item_id
-/* Category assignments may be held at master organization level.
+/* Category assignments may not be held at master organization level.
    Review assignment uniqueness before joining only by item ID. */
 LEFT JOIN item_category ic
   ON ic.inventory_item_id = ip.inventory_item_id
