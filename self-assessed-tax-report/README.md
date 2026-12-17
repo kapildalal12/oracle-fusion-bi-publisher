@@ -203,7 +203,7 @@ Contains the main BI Publisher dataset query.
 
 ### 2. Parameter LOV Queries
 
-Planned files:
+Files:
 
 - `period_lov.sql`
 - `supplier_lov.sql`
@@ -214,7 +214,7 @@ dependencies.
 
 ### 3. Tax Reconciliation SQL
 
-Planned file:
+File:
 
 `tax_reconciliation.sql`
 
@@ -275,37 +275,11 @@ oracle-fusion-bi-publisher/
 |   |-- tax_reconciliation.sql
 ```
 
-Note: SQL filenames describe the intended project structure.
-Files should only be published after the required review
-and authorization.
+## Environment
 
-## Environment and Publication
+The report was developed and validated in an Oracle Fusion Cloud demonstration environment using BI Publisher.
 
-The original implementation was developed and tested in an
-Oracle Fusion Cloud demonstration environment.
-
-Any publicly shared implementation must be reviewed to
-exclude:
-
-- Client-specific information
-- Confidential business logic
-- Credentials and access tokens
-- Internal environment URLs
-- Proprietary code or configuration
-- Information restricted by organizational policies
-
-Only code authorized for public distribution should be
-published in this repository.
-
-## Future Enhancements
-
-Possible future improvements include:
-
-- Additional accounting-period validation
-- Expanded tax reconciliation scenarios
-- Performance benchmarking
-- Additional parameter examples
-- Further BI Publisher reporting patterns
+The SQL may require adjustments depending on the target environment's configuration, particularly the Chart of Accounts structure and reporting access permissions.
 
 ## Author
 
