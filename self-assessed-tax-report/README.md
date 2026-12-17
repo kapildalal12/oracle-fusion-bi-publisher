@@ -2,38 +2,17 @@
 
 ## Overview
 
-This project demonstrates a Self-Assessed Tax Report developed
-using Oracle Fusion Cloud BI Publisher.
+This project demonstrates a Self-Assessed Tax Report developed using Oracle Fusion Cloud BI Publisher.
 
-The report provides a line-level view of Payables invoice
-accounting and associated self-assessed tax for reconciliation,
-review and audit purposes.
+The SQL provides a line-level view of Payables invoice accounting and associated self-assessed tax for reconciliation, review, and audit purposes. It uses Subledger Accounting (XLA) to identify finalized accounting entries transferred to the General Ledger, rather than reporting every calculated tax record.
 
-Rather than relying only on calculated tax amounts, the report
-uses Subledger Accounting (XLA) to identify accounting entries
-that have been posted to the General Ledger.
-
-The implementation was developed and validated in an Oracle
-Fusion Cloud demonstration environment.
+The solution was developed and validated in an Oracle Fusion Cloud demonstration environment.
 
 ## Business Scenario
 
-Self-assessed tax arises when an organization is responsible
-for accounting for tax rather than relying entirely on tax
-charged by the supplier.
+Self-assessed tax applies when an organization accounts for tax rather than relying entirely on tax charged by its supplier. Examples include US use tax and reverse-charge VAT.
 
-Examples include:
-
-- US use tax
-- UK reverse-charge VAT
-- EU reverse-charge VAT
-
-The reporting requirement is to identify the relevant Payables
-accounting lines, associate applicable self-assessed tax and
-support reconciliation against posted accounting.
-
-The report is designed to work across different tax regimes
-without hardcoding country-specific tax logic.
+The requirement is to identify relevant Payables accounting lines, associate self-assessed tax with invoice distributions, and reconcile the reported tax amounts. The SQL uses tax regime and rate details without hardcoding separate country-specific rules.
 
 ## Technical Architecture
 
@@ -45,215 +24,83 @@ without hardcoding country-specific tax logic.
 - Oracle Fusion Tax
 - Oracle BI Publisher
 
-### Reporting Components
-
-- BI Publisher Data Model
-- SQL Dataset
-- Parameter Lists of Values (LOVs)
-- Report Parameters
-- Excel-compatible report output
-- Tax Reconciliation SQL
-
-## Data Model
-
-**Dataset Name:** SelfAssessedTax_DS
-
-The main SQL retrieves Payables accounting information using
-Oracle Fusion Subledger Accounting and related transaction
-tables.
-
 ### Key Design Decisions
 
 **1. Accounting-based reporting**
 
-The report uses XLA accounting entries as its driving source.
+The query starts from finalized XLA entries transferred to the General Ledger and filters them by accounting period.
 
-This ensures the report focuses on accounting entries posted
-to the General Ledger rather than all calculated tax records.
+**2. Distribution-level tax association**
 
-**2. Accounting period filtering**
+Self-assessed tax amounts are associated with the relevant Payables invoice distributions before results are aggregated for reporting.
 
-Transactions are selected using the accounting period.
+**3. Reversal handling**
 
-The report uses a mandatory period parameter.
+The query accounts for reversal relationships within the selected accounting period. Cross-period activity remains subject to the selected period's accounting scope.
 
-**3. Distribution-level tax association**
+**4. Preserving accounting lines**
 
-Self-assessed tax is associated with the relevant Payables
-invoice distributions.
+Relevant accounting lines are retained even when no self-assessed tax is associated with them.
 
-This helps preserve the relationship between invoice
-accounting and tax information.
+**5. Tax details**
 
-**4. Reversal handling**
-
-Reversals are handled with accounting-period awareness.
-
-A reversal is netted against its original entry when both
-are posted in the same accounting period.
-
-Cross-period corrections remain visible in their respective
-accounting periods.
-
-**5. Preserving accounting lines**
-
-The report retains relevant accounting lines even when
-self-assessed tax is not present.
-
-This supports review of the complete reporting population
-rather than only tax-bearing lines.
-
-**6. Jurisdiction-independent reporting**
-
-Tax information is displayed using generic tax amount
-and tax detail fields.
-
-The report does not require separate SQL logic for each
-tax jurisdiction.
+Tax amounts and available regime/rate details are displayed without separate SQL logic for individual jurisdictions.
 
 ## Report Parameters
 
-The report contains three parameters.
+The SQL uses three parameters:
 
 | Parameter | Purpose | Required |
 |-----------|---------|----------|
-| P_PERIOD | Accounting period | Yes |
-| P_VENDOR | Supplier filter | No |
-| P_INVOICE_ID | Invoice filter | No |
+| `P_PERIOD` | Accounting period | Yes |
+| `P_VENDOR` | Supplier filter | No |
+| `P_INVOICE_ID` | Invoice filter | No |
 
 ### Parameter Dependencies
 
-The Invoice LOV depends on the selected supplier.
-
-When Supplier is set to All, the Invoice LOV returns no
-invoice values.
-
-A supplier must be selected before an individual invoice
-can be chosen.
-
-### Report Execution
-
-Auto Run is disabled.
-
-The report waits for users to select the mandatory accounting
-period and explicitly execute the report.
-
-This avoids automatically running the report before the
-required parameters have been provided.
+The invoice LOV uses the selected supplier (`P_VENDOR`) to filter invoices. Selecting an individual invoice therefore depends on the supplier selection.
 
 ## Report Output
 
-The report provides:
+The main query returns:
 
-- Accounting date and period information
-- Supplier information
-- Invoice details
-- Accounting line information
-- Charge account
-- Self-assessed tax amount
-- Tax regime and rate details
-- Invoice navigation links
-
-The output supports Excel-based review and reconciliation.
+- Accounting date
+- Supplier number and name
+- Invoice number, transaction type, line number, and line type
+- Invoice line amount and charge account
+- Item description, purchasing category, and purchase order references where available
+- Self-assessed tax amount and tax regime/rate details
+- Invoice navigation link
 
 ## Validation Approach
 
-The report was validated using a separate tax reconciliation
-query.
+The included `tax_reconciliation.sql` compares tax from the reporting logic with the relevant source tax amounts for a selected accounting period.
 
-The reconciliation compares tax reported by the BI Publisher
-dataset against the relevant posted tax accounting.
+## SQL Files
 
-### Validation Results
-
-| Accounting Period | Reconciliation Difference |
-|-------------------|---------------------------|
-| 04-18 | 0 |
-| 08-18 | 0 |
-
-Both tested periods returned a zero reconciliation difference.
-
-These results relate to the demonstration environment and
-the specific accounting periods tested.
-
-They should not be interpreted as universal validation
-across every Fusion environment.
-
-### Additional Validation
-
-The implementation was also reviewed for:
-
-- Accounting period filtering
-- Supplier and invoice parameter behavior
-- Reversal handling
-- Duplicate accounting rows
-- Distribution-level tax association
-- Preservation of accounting lines
-- Tax rate and amount consistency
-
-## SQL Components
-
-The project is organized around the following components.
-
-### 1. Main Data Model SQL
-
-File: `self_assessed_tax_report.sql`
-
-Contains the main BI Publisher dataset query.
-
-### 2. Parameter LOV Queries
-
-Files:
-
-- `period_lov.sql`
-- `supplier_lov.sql`
-- `invoice_lov.sql`
-
-These queries support the report parameters and their
-dependencies.
-
-### 3. Tax Reconciliation SQL
-
-File:
-
-`tax_reconciliation.sql`
-
-Used to compare report tax amounts against posted tax
-accounting for selected periods.
+- `self_assessed_tax_report.sql`: Main query for Payables accounting lines and associated self-assessed tax.
+- `period_lov.sql`: Accounting period values.
+- `supplier_lov.sql`: Supplier values for invoices in scope.
+- `invoice_lov.sql`: Invoice values filtered by the selected supplier.
+- `tax_reconciliation.sql`: Period-based comparison of source and reported tax.
 
 ## Implementation Notes
 
 ### Chart of Accounts
 
-The charge account concatenation may require adjustment
-depending on the target Fusion environment's chart of
-accounts configuration.
+The charge account in the SQL concatenates six account segments. Adjust the expression if the target environment uses a different Chart of Accounts structure.
+
+### Parameter LOVs
+
+The invoice LOV filters directly by supplier without repeating the XLA accounting joins. This keeps the parameter query separate from the heavier reporting logic.
 
 ### Access Requirements
 
-The SQL requires appropriate access to Oracle Fusion
-Financials reporting tables and views.
+The queries require appropriate access to Oracle Fusion Financials reporting tables and views.
 
-### Performance Considerations
+### Reporting Scope
 
-Parameter LOV queries should remain lightweight.
-
-During development, including XLA accounting tables inside
-the Invoice LOV caused poor response times when supplier
-filtering was applied.
-
-The Invoice LOV was simplified to use supplier filtering
-without repeating the accounting joins.
-
-This improved parameter responsiveness.
-
-### Tax Reporting Scope
-
-The report is designed for accounting-based self-assessed
-tax reporting.
-
-It is not intended to replace statutory tax reporting or
-country-specific tax compliance processes.
+This is an accounting-based self-assessed tax report. It does not replace statutory tax reporting or country-specific compliance processes.
 
 ## Repository Structure
 
@@ -261,25 +108,17 @@ country-specific tax compliance processes.
 oracle-fusion-bi-publisher/
 |
 |-- self-assessed-tax-report/
-|   |
 |   |-- README.md
-|   |
 |   |-- self_assessed_tax_report.sql
-|   |
 |   |-- period_lov.sql
-|   |
 |   |-- supplier_lov.sql
-|   |
 |   |-- invoice_lov.sql
-|   |
 |   |-- tax_reconciliation.sql
 ```
 
 ## Environment
 
-The report was developed and validated in an Oracle Fusion Cloud demonstration environment using BI Publisher.
-
-The SQL may require adjustments depending on the target environment's configuration, particularly the Chart of Accounts structure and reporting access permissions.
+The report was developed and validated in an Oracle Fusion Cloud demonstration environment. The SQL may need configuration-specific adjustments, particularly for the Chart of Accounts and reporting access.
 
 ## Author
 
@@ -287,5 +126,4 @@ The SQL may require adjustments depending on the target environment's configurat
 
 Oracle Fusion Cloud | BI Publisher | OIC | SQL & PL/SQL | VBCS
 
-**Technical Blog:**
-[Oracle Tech Insights](https://kapildalaloracleinsights.blogspot.com)
+**Technical Blog:** [Oracle Tech Insights](https://kapildalaloracleinsights.blogspot.com)
