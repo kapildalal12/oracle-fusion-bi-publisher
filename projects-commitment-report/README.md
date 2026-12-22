@@ -1,4 +1,4 @@
-# Project Commitments Report
+# Project Commitments Report | Oracle Fusion BI Publisher
 
 ## Overview
 
@@ -118,5 +118,7 @@ The SQL uses Oracle Fusion Cloud Project Costing, Purchasing and Payables report
 ## Author
 
 **Kapil Dalal**
+
 Oracle Fusion Cloud | BI Publisher | OIC | SQL & PL/SQL | VBCS
+
 **Technical Blog:** [Oracle Tech Insights](https://kapildalaloracleinsights.blogspot.com)
